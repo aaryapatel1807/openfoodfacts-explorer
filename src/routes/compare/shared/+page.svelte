@@ -5,7 +5,11 @@
 	import Card from '#lib/ui/Card.svelte';
 	import Metadata from '#lib/Metadata.svelte';
 	import ComparisonDisplay from '#lib/ui/ComparisonDisplay.svelte';
-	import { compareStore } from '#lib/stores/compareStore.js';
+	import {
+		compareStore,
+		MAX_COMPARE_PRODUCTS,
+		selectImportableProducts
+	} from '#lib/stores/compareStore.js';
 	import IconMdiDownload from '@iconify-svelte/mdi/download';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
 	import type { PageData } from './$types';
@@ -22,6 +26,11 @@
 	let comparisonMode = $state<ComparisonMode>('relative-first');
 	let confirmDialog: HTMLDialogElement;
 
+	// A shared link can hold more products than the comparison itself, so
+	// only the first MAX_COMPARE_PRODUCTS unique products can be imported.
+	const importableProducts = $derived(selectImportableProducts(data.products));
+	const skippedCount = $derived(data.products.length - importableProducts.length);
+
 	function showImportDialog() {
 		confirmDialog?.showModal();
 	}
@@ -31,9 +40,9 @@
 	}
 
 	async function confirmImport() {
-		// Clear current store and add all products from this comparison
+		// Clear current store and add the products that fit in the comparison
 		compareStore.clear();
-		for (const product of data.products) {
+		for (const product of importableProducts) {
 			compareStore.addProduct(product);
 		}
 
@@ -130,9 +139,23 @@
 			</button>
 		</div>
 
-		<p class="mb-6">
-			{$_('compare.replace_comparison', { values: { count: data.products.length } })}
+		<p class={skippedCount > 0 ? 'mb-4' : 'mb-6'}>
+			{$_('compare.replace_comparison', {
+				default:
+					'This will replace your current comparison with {count, plural, =1 {1 product} other {# products}}. Continue?',
+				values: { count: importableProducts.length }
+			})}
 		</p>
+
+		{#if skippedCount > 0}
+			<div class="mb-6 alert alert-warning" role="alert">
+				{$_('compare.import_limit_warning', {
+					default:
+						'Your comparison can hold at most {max} products, so {count, plural, =1 {1 product} other {# products}} from this link will not be imported.',
+					values: { count: skippedCount, max: MAX_COMPARE_PRODUCTS }
+				})}
+			</div>
+		{/if}
 
 		<div class="flex justify-end gap-2">
 			<button type="button" class="btn btn-outline" onclick={closeDialog}>

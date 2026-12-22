@@ -3,6 +3,23 @@ import type { Product } from '@openfoodfacts/openfoodfacts-nodejs';
 
 export const MAX_COMPARE_PRODUCTS = 4;
 
+/**
+ * The products from `products` that importing into the comparison would
+ * actually keep: duplicates removed, capped at MAX_COMPARE_PRODUCTS.
+ * Shared comparison links can hold more products than the comparison
+ * itself, so callers must use this to avoid silently dropping the excess.
+ */
+export function selectImportableProducts(products: Product[]): Product[] {
+	const seen = new Set<string>();
+	return products
+		.filter((product) => {
+			if (seen.has(product.code)) return false;
+			seen.add(product.code);
+			return true;
+		})
+		.slice(0, MAX_COMPARE_PRODUCTS);
+}
+
 const compareProducts = persisted<Product[]>('compareProducts', []);
 
 export const compareStore = {

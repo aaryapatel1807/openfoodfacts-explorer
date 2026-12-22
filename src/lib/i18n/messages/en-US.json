@@ -1230,6 +1230,7 @@
 		"import_dialog_title": "Import Comparison",
 		"continue_question": "Continue?",
 		"replace_comparison": "This will replace your current comparison with {count, plural, one {# products} =1 {1 product} other {# products}}. Continue?",
+		"import_limit_warning": "Your comparison can hold at most {max} products, so {count, plural, =1 {1 product} other {# products}} from this link will not be imported.",
 		"import": "Import",
 		"no_products_to_compare": "No products to compare",
 		"invalid_link_hint": "This link doesn't contain any valid products to compare",
